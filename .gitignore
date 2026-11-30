@@ -60,3 +60,6 @@ hw04/scripts/__pycache__/
 
 # HW6: commit the source CSVs and all report CSVs
 !hw06/**/*.csv
+
+# HW7: commit the extract and all report CSVs
+!hw07/**/*.csv
