@@ -2,13 +2,13 @@
 
 **To:** Managing Director, Wildcat Capital · **Re:** 2024 AUM growth · **Source:** `dashboard/hw07.pbix`, every number reconciled in `reports/kpi_reconciliation.csv`
 
-Wildcat's AUM grew 19.6% in 2024, from $10.64B to $12.73B, and almost all of that growth came from markets, not new money. Net flows added $77.5M, only 0.73% of opening AUM, while market change added $2.01B, about 96% of the increase.
+The short answer is that our AUM growth in 2024 came from markets, not new money. We went from $10.64B to $12.73B, up 19.6%, but net flows only brought in $77.5M, or 0.73% of opening AUM. Market change did the heavy lifting at $2.01B, about 96% of the increase.
 
-The pattern holds across most of the firm. UHNW clients, who hold about three-quarters of AUM, grew 19.6%, but net flows contributed only 0.1 points. HNW also grew 19.6%, with 1.2 points from flows. Retail is the exception: it grew 19.1%, and 9.9 points of that came from net flows. Its $44.2M of net new money is 57% of the firm's total, from the smallest book. By region, growth ranged from 19.3% (Southeast) to 20.5% (Midwest), and net flows added under 1 point everywhere, so no region stands out for winning new money.
+When I broke it down, the same story showed up almost everywhere. UHNW clients hold about three-quarters of our AUM and grew 19.6%, yet flows added just 0.1 points. HNW also grew 19.6%, with 1.2 points from flows. Retail was the one bright spot for new money: it grew 19.1%, and 9.9 points of that came from flows. That $44.2M is 57% of the firm’s net flows, from our smallest book. Regionally, growth ran from 19.3% in the Southeast to 20.5% in the Midwest, and flows added under 1 point in every region.
 
-The risk: 2024's growth rests on markets and could reverse, as it did in 2022, when market change cut AUM by $0.78B. Market Change is a residual, not a measured return. It also absorbs fees, dividends and data gaps, and client tiers are today's tiers applied to every year.
+What worries me: this growth depends on markets, and in 2022 market change cut AUM by $0.78B. One caveat: Market Change is a leftover (a residual). It’s whatever flows don’t explain, so it includes fees, dividends and data gaps, not just investment returns. I also applied today’s client tiers to every year.
 
-*(184 words.)*
+*(194 words.)*
 
 ---
 
@@ -40,6 +40,6 @@ Every number and claim in the summary, the measure behind it, and the reconcilia
 | 20 | **Limitation:** Market Change is a residual, not a measured return; it absorbs fees, dividends and data gaps | definition of `[Market Change]` | `[Market Change]` | Caveat text box on Page 1; `data/README.md` | Stated |
 | 21 | **Limitation:** tiers are today's tiers applied to every year | `dim_client[client_tier]` is a current attribute | n/a | `data/README.md` (Notes) | Stated |
 
-**How this summary was written:** Claude was given the verified 2024 values from `reports/powerbi_values.csv` as text (not a screenshot) and asked for a 150–200-word summary that answers the business question and states a limitation. Every number was then checked against the reconciliation rows above. One wording choice was made on purpose: Retail's flows are given as "9.9 points of 19.1%" instead of "more than half of its growth" (9.9 ÷ 19.1 = 52%), so the reader sees the size and not just a ratio.
+**How this summary was written:** Claude was given the verified 2024 values from `reports/powerbi_values.csv` as text (not a screenshot) and asked for a 150–200-word summary that answers the business question and states a limitation. I then rewrote the draft in my own words, kept every figure, and checked each one against the reconciliation rows above.
 
 **Not covered by the reconciliation:** the 2022 figure (row 19) comes from the extract, not from a Power BI card. It is labeled that way above.
