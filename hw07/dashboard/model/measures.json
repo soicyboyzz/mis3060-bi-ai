@@ -1,0 +1,271 @@
+{
+ "_comment": "HW7 model additions to ICE12.pbix. Applied by scripts/02_apply_model.ps1 (TMSL createOrReplace against the open model). Measures from HW6 are copied unchanged from hw06/powerbi/measures.md.",
+ "tables": [
+  {
+   "name": "Bridge Step",
+   "expression": "DATATABLE ( \"Step\", STRING, \"Order\", INTEGER, { { \"Prior-year AUM\", 1 }, { \"Net flows\", 2 }, { \"Market change\", 3 } } )",
+   "sortStepByOrder": true
+  }
+ ],
+ "columns": [
+  {
+   "table": "dim_client",
+   "name": "Client",
+   "expression": "dim_client[first_name] & \" \" & dim_client[last_name] & \" (\" & dim_client[client_id] & \")\""
+  }
+ ],
+ "measures": [
+  {
+   "name": "Net Flows",
+   "folder": "0 Base",
+   "format": "\\$#,0.00",
+   "source": "ICE12 (unchanged expression; currency format string added after the design critique)",
+   "expression": "[Deposit] - [Withdraws]"
+  },
+  {
+   "name": "Ending AUM",
+   "folder": "1 AUM",
+   "format": "\\$#,0.00",
+   "source": "ICE12 (same as HW6)",
+   "expression": "CALCULATE ( SUM ( fact_portfolio_snapshot[aum] ), LASTNONBLANK ( dim_date[date], CALCULATE ( COUNTROWS ( fact_portfolio_snapshot ) ) ) )"
+  },
+  {
+   "name": "Ending Clients",
+   "folder": "1 AUM",
+   "format": "#,0",
+   "source": "HW6",
+   "expression": "CALCULATE ( DISTINCTCOUNT ( fact_portfolio_snapshot[client_id] ), LASTNONBLANK ( dim_date[date], CALCULATE ( COUNTROWS ( fact_portfolio_snapshot ) ) ) )"
+  },
+  {
+   "name": "Avg AUM per Client",
+   "folder": "1 AUM",
+   "format": "\\$#,0.00",
+   "source": "HW6",
+   "expression": "DIVIDE ( [Ending AUM], [Ending Clients] )"
+  },
+  {
+   "name": "Ending AUM LY",
+   "folder": "2 Growth",
+   "format": "\\$#,0.00",
+   "source": "HW6",
+   "expression": "CALCULATE ( [Ending AUM], SAMEPERIODLASTYEAR ( dim_date[date] ) )"
+  },
+  {
+   "name": "AUM YoY %",
+   "folder": "2 Growth",
+   "format": "0.00%",
+   "source": "HW6",
+   "expression": "DIVIDE ( [Ending AUM] - [Ending AUM LY], [Ending AUM LY] )"
+  },
+  {
+   "name": "Fee Yield (bps)",
+   "folder": "3 Yield & growth",
+   "format": "#,0.00",
+   "source": "HW6",
+   "expression": "DIVIDE ( [Total Fees] * 12 * 10000, SUM ( fact_portfolio_snapshot[aum] ) )"
+  },
+  {
+   "name": "Organic Growth Rate",
+   "folder": "3 Yield & growth",
+   "format": "0.00%",
+   "source": "HW6",
+   "expression": "DIVIDE ( [Net Flows], [Ending AUM LY] )"
+  },
+  {
+   "name": "AUM-Weighted Alpha",
+   "folder": "4 Performance",
+   "format": "0.00%",
+   "source": "HW6 (replaces the ICE12 version, which averaged every month's YTD alpha and kept suspect returns)",
+   "expression": "VAR LastSnapshot = LASTNONBLANK ( dim_date[date], CALCULATE ( COUNTROWS ( fact_portfolio_snapshot ) ) )\nRETURN\n    CALCULATE (\n        DIVIDE (\n            SUMX ( fact_portfolio_snapshot, fact_portfolio_snapshot[aum] * fact_portfolio_snapshot[active_alpha_ytd] ),\n            SUM ( fact_portfolio_snapshot[aum] )\n        ),\n        LastSnapshot,\n        fact_portfolio_snapshot[is_return_suspect] = 0\n    )"
+  },
+  {
+   "name": "Alpha Signal",
+   "folder": "4 Performance",
+   "format": null,
+   "source": "HW6",
+   "expression": "VAR Alpha = [AUM-Weighted Alpha]\nRETURN\n    SWITCH ( TRUE (), ISBLANK ( Alpha ), BLANK (), Alpha >= 0.02, \"Outperforming\", Alpha <= -0.02, \"Lagging\", \"In line\" )"
+  },
+  {
+   "name": "Top 10 Client Share",
+   "folder": "4 Performance",
+   "format": "0.00%",
+   "source": "HW6",
+   "expression": "VAR LastSnapshot = LASTNONBLANK ( dim_date[date], CALCULATE ( COUNTROWS ( fact_portfolio_snapshot ) ) )\nVAR ClientBalances =\n    ADDCOLUMNS ( VALUES ( dim_client[client_id] ), \"@aum\", CALCULATE ( SUM ( fact_portfolio_snapshot[aum] ), LastSnapshot ) )\nVAR Top10 = TOPN ( 10, ClientBalances, [@aum], DESC )\nRETURN\n    DIVIDE ( SUMX ( Top10, [@aum] ), [Ending AUM] )"
+  },
+  {
+   "name": "Market Change",
+   "folder": "5 HW7 growth split",
+   "format": "\\$#,0.00",
+   "source": "HW7 (assignment formula, returned blank when there is no prior year)",
+   "expression": "IF ( NOT ISBLANK ( [Ending AUM LY] ), ( [Ending AUM] - [Ending AUM LY] ) - [Net Flows] )"
+  },
+  {
+   "name": "Market Change Rate",
+   "folder": "5 HW7 growth split",
+   "format": "0.00%",
+   "source": "HW7",
+   "expression": "DIVIDE ( [Market Change], [Ending AUM LY] )"
+  },
+  {
+   "name": "AUM Change",
+   "folder": "5 HW7 growth split",
+   "format": "\\$#,0.00",
+   "source": "HW7",
+   "expression": "IF ( NOT ISBLANK ( [Ending AUM LY] ), [Ending AUM] - [Ending AUM LY] )"
+  },
+  {
+   "name": "Market Share of Growth",
+   "folder": "5 HW7 growth split",
+   "format": "0.0%",
+   "source": "HW7",
+   "expression": "DIVIDE ( [Market Change], [AUM Change] )"
+  },
+  {
+   "name": "Bridge Value",
+   "folder": "5 HW7 growth split",
+   "format": "\\$#,0.00",
+   "source": "HW7 (waterfall)",
+   "expression": "SWITCH ( SELECTEDVALUE ( 'Bridge Step'[Order] ), 1, [Ending AUM LY], 2, [Net Flows], 3, [Market Change] )"
+  },
+  {
+   "name": "Title Bridge",
+   "folder": "6 Titles & formatting",
+   "format": null,
+   "source": "HW7 formatting measure (Claude-assisted)",
+   "expression": "VAR Yr = SELECTEDVALUE ( dim_date[year] )\nVAR Chg = [AUM Change]\nVAR Mkt = [Market Change]\nVAR Flows = [Net Flows]\nVAR FlowsTxt = FORMAT ( Flows / 1e6, \"$#,0.0\" ) & \"M\"\nRETURN\n    SWITCH (\n        TRUE (),\n        ISBLANK ( Yr ), \"Select one year to see where its AUM growth came from\",\n        ISBLANK ( Chg ), Yr & \" is the first year: there is no prior year to compare\",\n        Chg >= 0 && Mkt >= 0, \"Markets drove \" & FORMAT ( DIVIDE ( Mkt, Chg ), \"0%\" ) & \" of \" & Yr & \" AUM growth; net flows added only \" & FlowsTxt,\n        Chg >= 0, \"Net flows of \" & FlowsTxt & \" offset a market loss in \" & Yr,\n        \"Markets cut AUM by \" & FORMAT ( -Mkt / 1e9, \"$#,0.00\" ) & \"B in \" & Yr & \"; net flows added \" & FlowsTxt\n    )"
+  },
+  {
+   "name": "Title Tier Split",
+   "folder": "6 Titles & formatting",
+   "format": null,
+   "source": "HW7 formatting measure",
+   "expression": "VAR T = ADDCOLUMNS ( VALUES ( dim_client[client_tier] ), \"@org\", [Organic Growth Rate], \"@yoy\", [AUM YoY %] )\nVAR TopRow = TOPN ( 1, T, [@org], DESC )\nVAR TierName = MAXX ( TopRow, dim_client[client_tier] )\nVAR Org = MAXX ( TopRow, [@org] )\nVAR Yoy = MAXX ( TopRow, [@yoy] )\nRETURN\n    IF (\n        ISBLANK ( Org ), \"Growth split by client tier\",\n        TierName & \" gets the most from new money: net flows added \" & FORMAT ( Org * 100, \"0.0\" ) & \" points (total AUM change \" & FORMAT ( Yoy, \"+0.0%;-0.0%\" ) & \")\"\n    )"
+  },
+  {
+   "name": "Title Region Split",
+   "folder": "6 Titles & formatting",
+   "format": null,
+   "source": "HW7 formatting measure",
+   "expression": "VAR T = ADDCOLUMNS ( VALUES ( dim_advisor[region] ), \"@org\", [Organic Growth Rate], \"@yoy\", [AUM YoY %] )\nVAR Lo = MINX ( T, [@yoy] )\nVAR Hi = MAXX ( T, [@yoy] )\nVAR MaxOrg = MAXX ( T, [@org] )\nRETURN\n    IF (\n        ISBLANK ( Hi ), \"Growth split by region\",\n        \"Every region grew \" & FORMAT ( Lo, \"0.0%\" ) & \" to \" & FORMAT ( Hi, \"0.0%\" ) & \"; net flows added at most \" & FORMAT ( MaxOrg, \"0.0%\" )\n    )"
+  },
+  {
+   "name": "Title Segment",
+   "folder": "6 Titles & formatting",
+   "format": null,
+   "source": "HW7 (Page 2 subtitle)",
+   "expression": "SELECTEDVALUE ( dim_client[client_tier], \"All tiers\" ) & \" clients  |  \" & SELECTEDVALUE ( dim_date[year], \"All years\" ) & \"  |  Segment detail\""
+  },
+  {
+   "name": "Title Segment Trend",
+   "folder": "6 Titles & formatting",
+   "format": null,
+   "source": "HW7 (Page 2 trend title)",
+   "expression": "VAR Tier = SELECTEDVALUE ( dim_client[client_tier], \"All tiers\" )\nVAR StartDate = CALCULATE ( MIN ( fact_portfolio_snapshot[snapshot_date] ) )\nVAR StartAUM = CALCULATE ( SUM ( fact_portfolio_snapshot[aum] ), fact_portfolio_snapshot[snapshot_date] = StartDate )\nRETURN\n    Tier & \" AUM moved from \" & FORMAT ( StartAUM / 1e9, \"$#,0.00\" ) & \"B in \" & FORMAT ( StartDate, \"mmm yyyy\" ) & \" to \" & FORMAT ( [Ending AUM] / 1e9, \"$#,0.00\" ) & \"B\""
+  },
+  {
+   "name": "Alpha Font Color",
+   "folder": "6 Titles & formatting",
+   "format": null,
+   "source": "HW7 formatting measure (field value color)",
+   "expression": "VAR A = [AUM-Weighted Alpha]\nRETURN SWITCH ( TRUE (), ISBLANK ( A ), BLANK (), A >= 0, \"#0072B2\", \"#B35900\" )"
+  },
+  {
+   "name": "Alt Card Ending AUM",
+   "folder": "7 Alt text",
+   "format": null,
+   "source": "HW7 dynamic alt text",
+   "expression": "\"Card: Ending AUM \" & FORMAT ( [Ending AUM] / 1e9, \"$#,0.00\" ) & \"B for \" & SELECTEDVALUE ( dim_date[year], \"all years\" ) & \", \" & FORMAT ( [AUM YoY %], \"+0.0%;-0.0%\" ) & \" vs prior year.\""
+  },
+  {
+   "name": "Alt Card Net Flows",
+   "folder": "7 Alt text",
+   "format": null,
+   "source": "HW7 dynamic alt text",
+   "expression": "\"Card: Net flows \" & FORMAT ( [Net Flows] / 1e6, \"$#,0.0\" ) & \"M in \" & SELECTEDVALUE ( dim_date[year], \"all years\" ) & \" (deposits minus withdrawals).\""
+  },
+  {
+   "name": "Alt Card Market Change",
+   "folder": "7 Alt text",
+   "format": null,
+   "source": "HW7 dynamic alt text",
+   "expression": "\"Card: Market change \" & FORMAT ( [Market Change] / 1e9, \"$#,0.00\" ) & \"B in \" & SELECTEDVALUE ( dim_date[year], \"all years\" ) & \": AUM change not explained by net flows.\""
+  },
+  {
+   "name": "Alt Card Organic Growth",
+   "folder": "7 Alt text",
+   "format": null,
+   "source": "HW7 dynamic alt text",
+   "expression": "\"Card: Organic growth rate \" & FORMAT ( [Organic Growth Rate], \"0.00%\" ) & \" in \" & SELECTEDVALUE ( dim_date[year], \"all years\" ) & \": net flows as a share of prior-year AUM.\""
+  },
+  {
+   "name": "Alt Waterfall",
+   "folder": "7 Alt text",
+   "format": null,
+   "source": "HW7 dynamic alt text",
+   "expression": "\"Waterfall: AUM went from \" & FORMAT ( [Ending AUM LY] / 1e9, \"$#,0.00\" ) & \"B to \" & FORMAT ( [Ending AUM] / 1e9, \"$#,0.00\" ) & \"B; net flows \" & FORMAT ( [Net Flows] / 1e6, \"$#,0.0\" ) & \"M, market change \" & FORMAT ( [Market Change] / 1e9, \"$#,0.00\" ) & \"B.\""
+  },
+  {
+   "name": "Alt Tier Split",
+   "folder": "7 Alt text",
+   "format": null,
+   "source": "HW7 dynamic alt text",
+   "expression": "\"Stacked bar by tier, % of prior-year AUM: \" & CONCATENATEX ( VALUES ( dim_client[client_tier] ), dim_client[client_tier] & \" \" & FORMAT ( [AUM YoY %], \"0.0%\" ) & \" (flows \" & FORMAT ( [Organic Growth Rate], \"0.0%\" ) & \")\", \"; \", [AUM YoY %], DESC ) & \".\""
+  },
+  {
+   "name": "Alt Region Split",
+   "folder": "7 Alt text",
+   "format": null,
+   "source": "HW7 dynamic alt text",
+   "expression": "\"Stacked bar by region, % of prior-year AUM: \" & CONCATENATEX ( VALUES ( dim_advisor[region] ), dim_advisor[region] & \" \" & FORMAT ( [AUM YoY %], \"0.0%\" ) & \" (flows \" & FORMAT ( [Organic Growth Rate], \"0.0%\" ) & \")\", \"; \", [AUM YoY %], DESC ) & \".\""
+  },
+  {
+   "name": "Alt Segment Cards",
+   "folder": "7 Alt text",
+   "format": null,
+   "source": "HW7 dynamic alt text",
+   "expression": "SELECTEDVALUE ( dim_client[client_tier], \"All tiers\" ) & \": ending AUM \" & FORMAT ( [Ending AUM] / 1e9, \"$#,0.00\" ) & \"B, \" & FORMAT ( [Ending Clients], \"#,0\" ) & \" clients, \" & FORMAT ( [Avg AUM per Client] / 1e6, \"$#,0.00\" ) & \"M per client, fee yield \" & FORMAT ( [Fee Yield (bps)], \"0.0\" ) & \" bps, alpha \" & FORMAT ( [AUM-Weighted Alpha], \"+0.00%;-0.00%\" ) & \" (\" & [Alpha Signal] & \").\""
+  },
+  {
+   "name": "Alt Segment Trend",
+   "folder": "7 Alt text",
+   "format": null,
+   "source": "HW7 dynamic alt text",
+   "expression": "\"Line chart of monthly ending AUM. \" & [Title Segment Trend] & \".\""
+  },
+  {
+   "name": "Alt Top 10",
+   "folder": "7 Alt text",
+   "format": null,
+   "source": "HW7 dynamic alt text",
+   "expression": "\"Table of the 10 largest \" & IF ( HASONEVALUE ( dim_client[client_tier] ), VALUES ( dim_client[client_tier] ) & \" \" ) & \"clients by ending AUM; together they hold \" & FORMAT ( [Top 10 Client Share], \"0.0%\" ) & \" of the segment.\""
+  },
+  {
+   "name": "Sub Ending AUM",
+   "folder": "6 Titles & formatting",
+   "format": null,
+   "source": "HW7 card comparison",
+   "expression": "VAR Yr = SELECTEDVALUE ( dim_date[year] )\nRETURN IF ( ISBLANK ( [AUM YoY %] ), \"No prior year to compare\", FORMAT ( [AUM YoY %], \"+0.0%;-0.0%\" ) & \" vs Dec \" & ( Yr - 1 ) & \" (\" & FORMAT ( [Ending AUM LY] / 1e9, \"$#,0.00\" ) & \"B)\" )"
+  },
+  {
+   "name": "Sub Net Flows",
+   "folder": "6 Titles & formatting",
+   "format": null,
+   "source": "HW7 card context",
+   "expression": "\"Deposits minus withdrawals, \" & SELECTEDVALUE ( dim_date[year] )"
+  },
+  {
+   "name": "Sub Market Change",
+   "folder": "6 Titles & formatting",
+   "format": null,
+   "source": "HW7 card context",
+   "expression": "\"Residual: performance + fees + other cash effects\""
+  },
+  {
+   "name": "Sub Organic Growth",
+   "folder": "6 Titles & formatting",
+   "format": null,
+   "source": "HW7 card context",
+   "expression": "\"Net flows as % of Dec \" & ( SELECTEDVALUE ( dim_date[year] ) - 1 ) & \" AUM\""
+  }
+ ]
+}

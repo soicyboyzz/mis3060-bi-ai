@@ -1,0 +1,51 @@
+// HW7 Part D - the DAX queries behind reports/powerbi_values.csv.
+// Each query can be pasted into DAX query view as is. The "-- slice:" lines tell
+// scripts/04_export_powerbi_values.ps1 how to label the rows it reshapes
+// (same long format as HW6: measure, slice, value).
+
+-- slice: Year 2024
+EVALUATE
+CALCULATETABLE (
+    ROW (
+        "Ending AUM", [Ending AUM], "Ending AUM LY", [Ending AUM LY], "AUM YoY %", [AUM YoY %],
+        "Net Flows", [Net Flows], "Market Change", [Market Change], "Organic Growth Rate", [Organic Growth Rate],
+        "Market Change Rate", [Market Change Rate]
+    ),
+    dim_date[year] = 2024
+)
+
+-- slice: col=client_tier;label=2024 | {}
+EVALUATE
+CALCULATETABLE (
+    SUMMARIZECOLUMNS (
+        dim_client[client_tier],
+        "Ending AUM", [Ending AUM], "Ending AUM LY", [Ending AUM LY], "AUM YoY %", [AUM YoY %],
+        "Net Flows", [Net Flows], "Market Change", [Market Change], "Organic Growth Rate", [Organic Growth Rate],
+        "Market Change Rate", [Market Change Rate]
+    ),
+    dim_date[year] = 2024
+)
+
+-- slice: col=region;label=2024 | {}
+EVALUATE
+CALCULATETABLE (
+    SUMMARIZECOLUMNS (
+        dim_advisor[region],
+        "Ending AUM", [Ending AUM], "Ending AUM LY", [Ending AUM LY], "AUM YoY %", [AUM YoY %],
+        "Net Flows", [Net Flows], "Market Change", [Market Change], "Organic Growth Rate", [Organic Growth Rate],
+        "Market Change Rate", [Market Change Rate]
+    ),
+    dim_date[year] = 2024
+)
+
+-- slice: Page 2 | 2024 | UHNW
+EVALUATE
+CALCULATETABLE (
+    ROW (
+        "Ending AUM", [Ending AUM], "Ending Clients", [Ending Clients], "Avg AUM per Client", [Avg AUM per Client],
+        "Fee Yield (bps)", [Fee Yield (bps)], "AUM-Weighted Alpha", [AUM-Weighted Alpha], "Alpha Signal", [Alpha Signal],
+        "Top 10 Client Share", [Top 10 Client Share]
+    ),
+    dim_date[year] = 2024,
+    dim_client[client_tier] = "UHNW"
+)
