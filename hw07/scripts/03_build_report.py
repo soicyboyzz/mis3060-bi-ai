@@ -120,6 +120,7 @@ MEASURE_TITLES = {
     "Sub Ending AUM", "Sub Net Flows", "Sub Market Change", "Sub Organic Growth", "Alpha Signal",
     "Alt Card Ending AUM", "Alt Card Net Flows", "Alt Card Market Change", "Alt Card Organic Growth",
     "Alt Waterfall", "Alt Tier Split", "Alt Region Split", "Alt Segment Cards", "Alt Segment Trend", "Alt Top 10",
+    "Alt Seg Ending AUM", "Alt Seg Clients", "Alt Seg Avg AUM", "Alt Seg Fee Yield", "Alt Seg Alpha",
 }
 
 
@@ -345,12 +346,14 @@ page1.append(container(vid("region"), *box(64, 9, 94, 22), split_bar("dim_adviso
 page2.append(container(vid("back"), *box(2, 70, 18, 10), back_button(),
                        alt="Back button: returns to the Growth Drivers page.", tab=0))
 page2.append(container(vid("seghdr"), *box(22, 70, 136, 10), text_card("Title Segment", 20.0), alt="Title Segment", tab=1))
-for i, (meas, title, sub, x, w) in enumerate([
-        ("Ending AUM", "Ending AUM", None, 2, 30), ("Ending Clients", "Ending clients", None, 33, 30),
-        ("Avg AUM per Client", "Avg AUM per client", None, 64, 30), ("Fee Yield (bps)", "Fee yield (bps)", None, 95, 30),
-        ("AUM-Weighted Alpha", "AUM-weighted alpha (YTD)", "Alpha Signal", 126, 32)]):
+for i, (meas, title, sub, x, w, alt) in enumerate([
+        ("Ending AUM", "Ending AUM", None, 2, 30, "Alt Seg Ending AUM"),
+        ("Ending Clients", "Ending clients", None, 33, 30, "Alt Seg Clients"),
+        ("Avg AUM per Client", "Avg AUM per client", None, 64, 30, "Alt Seg Avg AUM"),
+        ("Fee Yield (bps)", "Fee yield (bps)", None, 95, 30, "Alt Seg Fee Yield"),
+        ("AUM-Weighted Alpha", "AUM-weighted alpha (YTD)", "Alpha Signal", 126, 32, "Alt Seg Alpha")]):
     page2.append(container(vid("segkpi"), *box(x, 56, w, 12), card(meas, 0.0, 2), title=title, subtitle=sub,
-                           alt="Alt Segment Cards", tab=2 + i))
+                           alt=alt, tab=2 + i))
 page2.append(container(vid("trend"), *box(2, 9, 72, 45), trend(), title="Title Segment Trend",
                        subtitle="Monthly ending AUM (a balance at each month's snapshot) vs the same month last year",
                        alt="Alt Segment Trend", tab=7))

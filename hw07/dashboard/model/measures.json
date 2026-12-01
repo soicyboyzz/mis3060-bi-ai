@@ -266,6 +266,41 @@
    "format": null,
    "source": "HW7 card context",
    "expression": "\"Net flows as % of Dec \" & ( SELECTEDVALUE ( dim_date[year] ) - 1 ) & \" AUM\""
+  },
+  {
+   "name": "Alt Seg Ending AUM",
+   "folder": "7 Alt text",
+   "format": null,
+   "source": "HW7 dynamic alt text (one per Page 2 card)",
+   "expression": "\"Card: \" & SELECTEDVALUE ( dim_client[client_tier], \"All tiers\" ) & \" \" & SELECTEDVALUE ( dim_date[year], \"all years\" ) & \" ending AUM \" & FORMAT ( [Ending AUM] / 1e9, \"$#,0.00\" ) & \"B.\""
+  },
+  {
+   "name": "Alt Seg Clients",
+   "folder": "7 Alt text",
+   "format": null,
+   "source": "HW7 dynamic alt text (one per Page 2 card)",
+   "expression": "\"Card: \" & SELECTEDVALUE ( dim_client[client_tier], \"All tiers\" ) & \" \" & SELECTEDVALUE ( dim_date[year], \"all years\" ) & \" ending clients \" & FORMAT ( [Ending Clients], \"#,0\" ) & \".\""
+  },
+  {
+   "name": "Alt Seg Avg AUM",
+   "folder": "7 Alt text",
+   "format": null,
+   "source": "HW7 dynamic alt text (one per Page 2 card)",
+   "expression": "\"Card: \" & SELECTEDVALUE ( dim_client[client_tier], \"All tiers\" ) & \" \" & SELECTEDVALUE ( dim_date[year], \"all years\" ) & \" average AUM per client \" & FORMAT ( [Avg AUM per Client] / 1e6, \"$#,0.00\" ) & \"M.\""
+  },
+  {
+   "name": "Alt Seg Fee Yield",
+   "folder": "7 Alt text",
+   "format": null,
+   "source": "HW7 dynamic alt text (one per Page 2 card)",
+   "expression": "\"Card: \" & SELECTEDVALUE ( dim_client[client_tier], \"All tiers\" ) & \" \" & SELECTEDVALUE ( dim_date[year], \"all years\" ) & \" fee yield \" & FORMAT ( [Fee Yield (bps)], \"0.00\" ) & \" bps a year on AUM.\""
+  },
+  {
+   "name": "Alt Seg Alpha",
+   "folder": "7 Alt text",
+   "format": null,
+   "source": "HW7 dynamic alt text (one per Page 2 card)",
+   "expression": "\"Card: \" & SELECTEDVALUE ( dim_client[client_tier], \"All tiers\" ) & \" \" & SELECTEDVALUE ( dim_date[year], \"all years\" ) & \" AUM-weighted alpha \" & FORMAT ( [AUM-Weighted Alpha], \"+0.00%;-0.00%\" ) & \" year to date vs benchmark, signal: \" & [Alpha Signal] & \".\""
   }
  ]
 }
