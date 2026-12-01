@@ -132,7 +132,7 @@
    "folder": "6 Titles & formatting",
    "format": null,
    "source": "HW7 formatting measure (Claude-assisted)",
-   "expression": "VAR Yr = SELECTEDVALUE ( dim_date[year] )\nVAR Chg = [AUM Change]\nVAR Mkt = [Market Change]\nVAR Flows = [Net Flows]\nVAR FlowsTxt = FORMAT ( Flows / 1e6, \"$#,0.0\" ) & \"M\"\nRETURN\n    SWITCH (\n        TRUE (),\n        ISBLANK ( Yr ), \"Select one year to see where its AUM growth came from\",\n        ISBLANK ( Chg ), Yr & \" is the first year: there is no prior year to compare\",\n        Chg >= 0 && Mkt >= 0, \"Markets drove \" & FORMAT ( DIVIDE ( Mkt, Chg ), \"0%\" ) & \" of \" & Yr & \" AUM growth; net flows added only \" & FlowsTxt,\n        Chg >= 0, \"Net flows of \" & FlowsTxt & \" offset a market loss in \" & Yr,\n        \"Markets cut AUM by \" & FORMAT ( -Mkt / 1e9, \"$#,0.00\" ) & \"B in \" & Yr & \"; net flows added \" & FlowsTxt\n    )"
+   "expression": "VAR Yr = SELECTEDVALUE ( dim_date[year] )\nVAR Chg = [AUM Change]\nVAR Mkt = [Market Change]\nVAR Flows = [Net Flows]\nVAR FlowsTxt = FORMAT ( Flows / 1e6, \"$#,0.0\" ) & \"M\"\nRETURN\n    SWITCH (\n        TRUE (),\n        ISBLANK ( Yr ), \"Select one year to see where its AUM growth came from\",\n        ISBLANK ( Chg ), Yr & \" is the first year: there is no prior year to compare\",\n        Chg >= 0 && Mkt >= 0, \"Markets drove \" & FORMAT ( DIVIDE ( Mkt, Chg ), \"0%\" ) & \" of \" & Yr & \" AUM growth; net flows added only \" & FlowsTxt,\n        Chg >= 0, \"Net flows of \" & FlowsTxt & \" offset a market loss in \" & Yr,\n        \"Markets cut AUM by \" & FORMAT ( -Mkt / 1e9, \"$#,0.00\" ) & \"bn in \" & Yr & \"; net flows added \" & FlowsTxt\n    )"
   },
   {
    "name": "Title Tier Split",
@@ -160,7 +160,7 @@
    "folder": "6 Titles & formatting",
    "format": null,
    "source": "HW7 (Page 2 trend title)",
-   "expression": "VAR Tier = SELECTEDVALUE ( dim_client[client_tier], \"All tiers\" )\nVAR StartDate = CALCULATE ( MIN ( fact_portfolio_snapshot[snapshot_date] ) )\nVAR StartAUM = CALCULATE ( SUM ( fact_portfolio_snapshot[aum] ), fact_portfolio_snapshot[snapshot_date] = StartDate )\nRETURN\n    Tier & \" AUM moved from \" & FORMAT ( StartAUM / 1e9, \"$#,0.00\" ) & \"B in \" & FORMAT ( StartDate, \"mmm yyyy\" ) & \" to \" & FORMAT ( [Ending AUM] / 1e9, \"$#,0.00\" ) & \"B\""
+   "expression": "VAR Tier = SELECTEDVALUE ( dim_client[client_tier], \"All tiers\" )\nVAR StartDate = CALCULATE ( MIN ( fact_portfolio_snapshot[snapshot_date] ) )\nVAR StartAUM = CALCULATE ( SUM ( fact_portfolio_snapshot[aum] ), fact_portfolio_snapshot[snapshot_date] = StartDate )\nRETURN\n    Tier & \" AUM moved from \" & FORMAT ( StartAUM / 1e9, \"$#,0.00\" ) & \"bn in \" & FORMAT ( StartDate, \"mmm yyyy\" ) & \" to \" & FORMAT ( [Ending AUM] / 1e9, \"$#,0.00\" ) & \"bn\""
   },
   {
    "name": "Alpha Font Color",
@@ -174,7 +174,7 @@
    "folder": "7 Alt text",
    "format": null,
    "source": "HW7 dynamic alt text",
-   "expression": "\"Card: Ending AUM \" & FORMAT ( [Ending AUM] / 1e9, \"$#,0.00\" ) & \"B for \" & SELECTEDVALUE ( dim_date[year], \"all years\" ) & \", \" & FORMAT ( [AUM YoY %], \"+0.0%;-0.0%\" ) & \" vs prior year.\""
+   "expression": "\"Card: Ending AUM \" & FORMAT ( [Ending AUM] / 1e9, \"$#,0.00\" ) & \"bn for \" & SELECTEDVALUE ( dim_date[year], \"all years\" ) & \", \" & FORMAT ( [AUM YoY %], \"+0.0%;-0.0%\" ) & \" vs prior year.\""
   },
   {
    "name": "Alt Card Net Flows",
@@ -188,7 +188,7 @@
    "folder": "7 Alt text",
    "format": null,
    "source": "HW7 dynamic alt text",
-   "expression": "\"Card: Market change \" & FORMAT ( [Market Change] / 1e9, \"$#,0.00\" ) & \"B in \" & SELECTEDVALUE ( dim_date[year], \"all years\" ) & \": AUM change not explained by net flows.\""
+   "expression": "\"Card: Market change \" & FORMAT ( [Market Change] / 1e9, \"$#,0.00\" ) & \"bn in \" & SELECTEDVALUE ( dim_date[year], \"all years\" ) & \": AUM change not explained by net flows.\""
   },
   {
    "name": "Alt Card Organic Growth",
@@ -202,7 +202,7 @@
    "folder": "7 Alt text",
    "format": null,
    "source": "HW7 dynamic alt text",
-   "expression": "\"Waterfall: AUM went from \" & FORMAT ( [Ending AUM LY] / 1e9, \"$#,0.00\" ) & \"B to \" & FORMAT ( [Ending AUM] / 1e9, \"$#,0.00\" ) & \"B; net flows \" & FORMAT ( [Net Flows] / 1e6, \"$#,0.0\" ) & \"M, market change \" & FORMAT ( [Market Change] / 1e9, \"$#,0.00\" ) & \"B.\""
+   "expression": "\"Waterfall: AUM went from \" & FORMAT ( [Ending AUM LY] / 1e9, \"$#,0.00\" ) & \"bn to \" & FORMAT ( [Ending AUM] / 1e9, \"$#,0.00\" ) & \"bn; net flows \" & FORMAT ( [Net Flows] / 1e6, \"$#,0.0\" ) & \"M, market change \" & FORMAT ( [Market Change] / 1e9, \"$#,0.00\" ) & \"bn.\""
   },
   {
    "name": "Alt Tier Split",
@@ -223,7 +223,7 @@
    "folder": "7 Alt text",
    "format": null,
    "source": "HW7 dynamic alt text",
-   "expression": "SELECTEDVALUE ( dim_client[client_tier], \"All tiers\" ) & \": ending AUM \" & FORMAT ( [Ending AUM] / 1e9, \"$#,0.00\" ) & \"B, \" & FORMAT ( [Ending Clients], \"#,0\" ) & \" clients, \" & FORMAT ( [Avg AUM per Client] / 1e6, \"$#,0.00\" ) & \"M per client, fee yield \" & FORMAT ( [Fee Yield (bps)], \"0.0\" ) & \" bps, alpha \" & FORMAT ( [AUM-Weighted Alpha], \"+0.00%;-0.00%\" ) & \" (\" & [Alpha Signal] & \").\""
+   "expression": "SELECTEDVALUE ( dim_client[client_tier], \"All tiers\" ) & \": ending AUM \" & FORMAT ( [Ending AUM] / 1e9, \"$#,0.00\" ) & \"bn, \" & FORMAT ( [Ending Clients], \"#,0\" ) & \" clients, \" & FORMAT ( [Avg AUM per Client] / 1e6, \"$#,0.00\" ) & \"M per client, fee yield \" & FORMAT ( [Fee Yield (bps)], \"0.0\" ) & \" bps, alpha \" & FORMAT ( [AUM-Weighted Alpha], \"+0.00%;-0.00%\" ) & \" (\" & [Alpha Signal] & \").\""
   },
   {
    "name": "Alt Segment Trend",
@@ -236,15 +236,15 @@
    "name": "Alt Top 10",
    "folder": "7 Alt text",
    "format": null,
-   "source": "HW7 dynamic alt text",
-   "expression": "\"Table of the 10 largest \" & IF ( HASONEVALUE ( dim_client[client_tier] ), VALUES ( dim_client[client_tier] ) & \" \" ) & \"clients by ending AUM; together they hold \" & FORMAT ( [Top 10 Client Share], \"0.0%\" ) & \" of the segment.\""
+   "source": "HW7 dynamic alt text; ignores the table's own Top N filter on Client, which would otherwise make the share 100%",
+   "expression": "\"Table of the 10 largest \" & IF ( HASONEVALUE ( dim_client[client_tier] ), VALUES ( dim_client[client_tier] ) & \" \" ) & \"clients by ending AUM; together they hold \" & FORMAT ( CALCULATE ( [Top 10 Client Share], REMOVEFILTERS ( dim_client[Client] ) ), \"0.0%\" ) & \" of the segment.\""
   },
   {
    "name": "Sub Ending AUM",
    "folder": "6 Titles & formatting",
    "format": null,
    "source": "HW7 card comparison",
-   "expression": "VAR Yr = SELECTEDVALUE ( dim_date[year] )\nRETURN IF ( ISBLANK ( [AUM YoY %] ), \"No prior year to compare\", FORMAT ( [AUM YoY %], \"+0.0%;-0.0%\" ) & \" vs Dec \" & ( Yr - 1 ) & \" (\" & FORMAT ( [Ending AUM LY] / 1e9, \"$#,0.00\" ) & \"B)\" )"
+   "expression": "VAR Yr = SELECTEDVALUE ( dim_date[year] )\nRETURN IF ( ISBLANK ( [AUM YoY %] ), \"No prior year to compare\", FORMAT ( [AUM YoY %], \"+0.0%;-0.0%\" ) & \" vs Dec \" & ( Yr - 1 ) & \" (\" & FORMAT ( [Ending AUM LY] / 1e9, \"$#,0.00\" ) & \"bn)\" )"
   },
   {
    "name": "Sub Net Flows",
@@ -272,7 +272,7 @@
    "folder": "7 Alt text",
    "format": null,
    "source": "HW7 dynamic alt text (one per Page 2 card)",
-   "expression": "\"Card: \" & SELECTEDVALUE ( dim_client[client_tier], \"All tiers\" ) & \" \" & SELECTEDVALUE ( dim_date[year], \"all years\" ) & \" ending AUM \" & FORMAT ( [Ending AUM] / 1e9, \"$#,0.00\" ) & \"B.\""
+   "expression": "\"Card: \" & SELECTEDVALUE ( dim_client[client_tier], \"All tiers\" ) & \" \" & SELECTEDVALUE ( dim_date[year], \"all years\" ) & \" ending AUM \" & FORMAT ( [Ending AUM] / 1e9, \"$#,0.00\" ) & \"bn.\""
   },
   {
    "name": "Alt Seg Clients",
@@ -301,6 +301,27 @@
    "format": null,
    "source": "HW7 dynamic alt text (one per Page 2 card)",
    "expression": "\"Card: \" & SELECTEDVALUE ( dim_client[client_tier], \"All tiers\" ) & \" \" & SELECTEDVALUE ( dim_date[year], \"all years\" ) & \" AUM-weighted alpha \" & FORMAT ( [AUM-Weighted Alpha], \"+0.00%;-0.00%\" ) & \" year to date vs benchmark, signal: \" & [Alpha Signal] & \".\""
+  },
+  {
+   "name": "Title Bridge Segment",
+   "folder": "6 Titles & formatting",
+   "format": null,
+   "source": "HW7 Page 2 waterfall title (added after the Claude Desktop critique)",
+   "expression": "SELECTEDVALUE ( dim_client[client_tier], \"All tiers\" ) & \": \" & [Title Bridge]"
+  },
+  {
+   "name": "Title Top 10",
+   "folder": "6 Titles & formatting",
+   "format": null,
+   "source": "HW7 Page 2 table insight title (added after the Claude Desktop critique); ignores the table's own Top N filter on Client, which would otherwise make the share 100%",
+   "expression": "\"Top 10 \" & SELECTEDVALUE ( dim_client[client_tier], \"\" ) & \" clients hold \" & FORMAT ( CALCULATE ( [Top 10 Client Share], REMOVEFILTERS ( dim_client[Client] ) ), \"0.0%\" ) & \" of the tier's AUM\""
+  },
+  {
+   "name": "Alt Segment Waterfall",
+   "folder": "7 Alt text",
+   "format": null,
+   "source": "HW7 dynamic alt text",
+   "expression": "SELECTEDVALUE ( dim_client[client_tier], \"All tiers\" ) & \" \" & [Alt Waterfall]"
   }
  ]
 }

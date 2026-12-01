@@ -17,6 +17,7 @@ hw07/
 │   ├── make_wireframes.py     draws the two wireframes
 │   ├── make_prototypes.py     draws the three prototypes from the extract
 │   └── prototypes/            option1_waterfall, option2_stacked_rate_bars, option3_clustered_dollars
+│       └── claude_desktop/    the same prompt run in Claude Desktop: waterfall, stacked points, tier × region scatter
 ├── scripts/
 │   ├── 00_make_extract.py     Part A: data/growth_extract.csv from the HW6 Clean CSVs
 │   ├── 01_reconcile_kpis.py   Part D: pandas side, reconciliation, extract check
@@ -36,8 +37,8 @@ hw07/
 │   ├── kpi_reconciliation.csv Power BI vs pandas, HW6 columns and tolerances
 │   └── extract_check.csv      2024 extract summed to tier and region vs the Power BI values
 ├── claude/
-│   ├── design_critique.md     Part E: 9 suggestions with decisions, one wrong Claude claim, before/after
-│   └── before.png, after.png (+ before_page1.png, after_page1.png)
+│   ├── design_critique.md     Part E: round 1 (9 suggestions) + round 2 in Claude Desktop (11 suggestions), a wrong claim in each round, before/after
+│   └── before.png, after.png (+ before_page1.png, after_page1.png, after_round2.png)
 └── executive_summary.md       Part F: 184-word summary + audit table
 ```
 
@@ -88,7 +89,7 @@ python hw07/scripts/01_reconcile_kpis.py
 
 Last run: `70 rows reconciled · match: 70, mismatch: 0, required rows missing: 0 · extract check: 32 of 32 tier/region sums match`. The script exits with code 1 on any mismatch or missing row. A test with one value changed by $0.02 (Market Change, 2024 Retail) was caught as a mismatch and exited with 1.
 
-**About how this was built:** the assignment asks for drafts in Claude Desktop with Claude Code reviewing. In this submission, both Python scripts, the report pages, the measures, the prototypes, the critique and the summary draft were produced with Claude in **Claude Code**. The reviews below are Claude Code's review findings on each script, with what changed.
+**About how this was built:** both Python scripts, the report pages and the measures were drafted and reviewed with Claude in **Claude Code** (findings below). The prototype prompt (design plan Section 5) and a second design critique (`claude/design_critique.md`, round 2) were also run in **Claude Desktop**, and its suggestions drove the final round of changes. The executive summary was drafted by Claude from the verified values and rewritten in my own words.
 
 ## Claude Code review: `scripts/00_make_extract.py`
 
@@ -146,7 +147,8 @@ Checked in Power BI Desktop on the saved `hw07.pbix` (Filters pane and the Visua
 |---|---|---|
 | Drill-through filter | `dim_client[client_tier]` = the tier right-clicked (UHNW in `page2.png`) | No. It's shown in the drill-through well and repeated in the subtitle "UHNW clients \| 2024". |
 | Keep all filters | **On.** The year (2024) and the risk profile carry over from Page 1. | No. The carried-over `year is 2024` shows in the well, and the subtitle names the year. The UHNW cards ($9.65bn, 244, $39.54M, 36.14 bps, +1.41%) equal the reconciled `Page 2 \| 2024 \| UHNW` rows. |
-| Top-10 table, visual-level filter | `dim_client[Client]`: **Top N 10 by `[Ending AUM]`** | No, by design. It limits the table to 10 rows and is named in the table title. It affects no card. The `Top 10 Client Share` in the alt text is a separate measure (8.1% for UHNW, reconciled). |
+| Top-10 table, visual-level filter | `dim_client[Client]`: **Top N 10 by `[Ending AUM]`** | No, by design. It limits the table to 10 rows and affects no card. **Checked:** the table's title and alt text quote the tier's top-10 share, and they would silently read 100% inside this filter. Both use `CALCULATE ( [Top 10 Client Share], REMOVEFILTERS ( dim_client[Client] ) )`, and both show 8.1% for UHNW, matching the reconciled row. |
+| Tier waterfall (added in round 2) | No visual-level filters; uses the drill-through tier and the carried-over year | No. For UHNW 2024 it shows $8,067.0M + $8.1M + $1,572.5M = $9,647.6M, matching the reconciled UHNW Ending AUM LY, Net Flows, Market Change and Ending AUM. |
 | Other visual-level filters | None | n/a |
 | Edited interactions | None | n/a |
 | Back button | Action = Back (returns to Growth Drivers; tested with Ctrl+click in Desktop) | n/a |

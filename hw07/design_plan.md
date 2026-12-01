@@ -25,7 +25,7 @@ Both are 16:9 and drawn as labeled boxes by `design/make_wireframes.py`.
 
 **Page 1 layout (Z-pattern, overview → detail):** the year and risk-profile slicers sit top-left, then four KPI cards across the top. The Market Change caveat runs directly under the cards, because those cards are where the reader first sees the number. The firm-level waterfall bridge is on the left, and the tier and region breakdowns are stacked on the right. That's 7 objects besides the slicers and caveat, within the 5 ± 2 rule.
 
-**Page 2 layout:** back button and a dynamic subtitle, then five KPI cards, then the monthly AUM trend (left) and the top-10 client table (right).
+**Page 2 layout:** back button and a dynamic subtitle, then five KPI cards, then the monthly AUM trend (left) and the top-10 client table (right). *As built, after the Claude Desktop critique, a small waterfall for the drilled tier sits between the trend and the table, so Page 2 also answers "markets or new money?" for that tier.*
 
 ## 3. Visual choices (Week 11 framework)
 
@@ -49,7 +49,7 @@ Data types: `year` is interval (time); `client_tier` is ordinal (Retail < HNW < 
 |---|---|---|---|---|---|
 | K1–K5 | **Cards**: Ending AUM, Ending Clients, Avg AUM per Client, Fee Yield (bps), AUM-Weighted Alpha (with Alpha Signal as its label) | the drilled tier | 1 each | Status | Strategic and operational summary of one segment at a glance |
 | V1 | **Line chart**: monthly Ending AUM | `dim_date[month]` (interval, 12 points) | 1 (a balance) | Comparison over time | Slide 13: time on the x-axis → a line. AUM is a balance, so each month's point is that month's snapshot, never a running sum. The y-axis may zoom (it's a line, not bars) but will be labeled. |
-| V2 | **Table**: top 10 clients by Ending AUM | client (nominal, many) | 3 (Ending AUM, AUM YoY %, AUM-Weighted Alpha) | Ranking | Slide 17: Table/Matrix for detail and conditional formatting. Data bars on Ending AUM (length again). Alpha gets **icons + sign**, not color alone (slide 24). |
+| V2 | **Table**: top 10 clients by Ending AUM | client (nominal, many) | 3 (Ending AUM, AUM YoY %, AUM-Weighted Alpha) | Ranking | Slide 17: Table/Matrix for detail and conditional formatting. Data bars on Ending AUM (length again; light grey so they don't look like a selection). Alpha is shown in neutral ink with its sign. A blue/orange alpha color was tried and then removed after the Claude Desktop critique: on Page 1 those colors mean market change and net flows. |
 
 ### Color and accessibility (applied to both pages)
 - **One accent:** net flows (the "new money" the question asks about) in orange `#E69F00`. Market change is blue `#0072B2`, and totals are grey. This is a blue/orange pair, not red/green, so it is safe for red–green color blindness (slide 24).
@@ -109,6 +109,25 @@ The waterfall uses a small disconnected table `Bridge Step` (`Step`, `Order`: "P
 
 What Claude did **not** do: it never added `ending_aum` across years, never invented a 2025 point or a target, and labeled market change as a residual rather than an investment return. Every number on the three prototypes matches the table below.
 
+### Second opinion: the same prompt in Claude Desktop
+
+I also ran the advisor prompt above in **Claude Desktop**, with `growth_extract.csv` and `data/README.md` attached. Its three drawings are in `design/prototypes/claude_desktop/`.
+
+| Rank | Claude Desktop's option | Analysis type it claimed | Shows well | Hides | My assessment |
+|---|---|---|---|---|---|
+| 1 | **Waterfall** (Dec 2023 → + net flows → + market change → Dec 2024) | Composition of the change | "Markets or new money?" in one look; the $77.5M step is tiny next to $2.01B | Tiers, regions and history | Same as my option 1. **Built.** |
+| 2 | **Stacked column in points of Dec 2023 AUM**, by tier and by region | Comparison across segments, with composition inside each bar | Every segment grew about the same, and Retail's flows stand out | Dollar size ($44M for Retail vs $1.57B for UHNW) | Same idea as my option 2, drawn as columns. I built it as horizontal **bars** so the labels have room. **Built.** |
+| 3 | **Scatter of the 15 tier × region cells** (x = market points, y = flow points, size = opening AUM) | Relationship and distribution | Retail cells sit apart (high flows, lower market gain), and Retail Midwest (4.7 flow points) is the outlier among them | Totals; HNW and UHNW points overlap | A new option I hadn't considered, and a good analyst view. **Not built:** a scatter asks a strategic reader to decode two axes plus marker size, and it can't show the firm total. |
+
+![Claude Desktop option 3](design/prototypes/claude_desktop/3_scatter_cells.png)
+
+**Checked against the extract:** every number Claude Desktop quoted is right: $2.08B gain, 96% market and 4% flows, Retail at 4% of AUM and 57% of net flows, Retail Midwest at 4.73 flow points, and HNW/UHNW cells at 0.03–1.58 flow points and 17.5–20.7 market points.
+
+**What Claude Desktop got wrong or glossed over:**
+1. **The stacked chart's title says "Every segment grew ~19–20%".** The Midwest grew 20.5% and the West 20.4%. This is the same rounding overstatement I caught in my own first description (see Claude's error 1 above).
+2. **Its colors are the reverse of the dashboard's.** Net flows are blue and market change is orange. Claude Desktop flagged this itself. If the prototype were put next to the dashboard, the same color would mean opposite things.
+3. **It never added `ending_aum` across years.** All three charts use 2024 rows only, so the balance rule in the prompt was followed.
+
 **Numbers to check against (2024):**
 
 | | Ending AUM LY | Net flows | Market change | Ending AUM |
@@ -163,6 +182,7 @@ For 2024 it renders: **"Retail gets the most from new money: net flows added 9.9
 
 **Other formatting measures on the pages:**
 - `[Title Bridge]` (waterfall): "Markets drove 96% of 2024 AUM growth; net flows added only $77.5M". It has separate wording for a year with no prior year (2020) and for a market loss (2022: "Markets cut AUM by $0.78B in 2022; net flows added $75.6M").
-- `[Alpha Font Color]`: field-value font color on the top-10 table's alpha column, blue `#0072B2` when ahead of the benchmark and orange `#B35900` when behind. The sign is still printed, so the meaning doesn't depend on color alone.
+- `[Title Bridge Segment]` and `[Title Top 10]` (Page 2 insight titles, added after the Claude Desktop critique), for example "UHNW: Markets drove 99% of 2024 AUM growth; net flows added only $8.1M" and "Top 10 UHNW clients hold 8.1% of the tier's AUM". The second one uses `CALCULATE ( [Top 10 Client Share], REMOVEFILTERS ( dim_client[Client] ) )`. Without that, the table's own Top N filter made it read **100.0%**, which I caught on the rendered page.
+- `[Alpha Font Color]` (blue/orange on the alpha column) was built and then **removed** after the Claude Desktop critique, because those colors already mean net flows and market change on Page 1. The measure stays in the model but is unused.
 - `[Sub …]` card subtitles: for example "+19.6% vs Dec 2023 ($10.64B)", the comparison required on the Ending AUM card.
 - `[Alt …]`: dynamic alt text (fx) on every chart and card. For example, the tier chart's alt text reads "Stacked bar by tier, % of prior-year AUM: HNW 19.6% (flows 1.2%); UHNW 19.6% (flows 0.1%); Retail 19.1% (flows 9.9%)." Every number comes from the same measures as the visual. Slicers, the header and the caveat text box have static alt text.

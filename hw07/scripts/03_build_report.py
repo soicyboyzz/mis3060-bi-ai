@@ -120,6 +120,7 @@ MEASURE_TITLES = {
     "Sub Ending AUM", "Sub Net Flows", "Sub Market Change", "Sub Organic Growth", "Alpha Signal",
     "Alt Card Ending AUM", "Alt Card Net Flows", "Alt Card Market Change", "Alt Card Organic Growth",
     "Alt Waterfall", "Alt Tier Split", "Alt Region Split", "Alt Segment Cards", "Alt Segment Trend", "Alt Top 10",
+    "Title Bridge Segment", "Title Top 10", "Alt Segment Waterfall",
     "Alt Seg Ending AUM", "Alt Seg Clients", "Alt Seg Avg AUM", "Alt Seg Fee Yield", "Alt Seg Alpha",
 }
 
@@ -183,8 +184,8 @@ def waterfall():
             "objects": {
                 "sentimentColors": [{"properties": {"increaseFill": color(MARKET), "decreaseFill": color(ACCENT),
                                                     "totalFill": color(GREY)}}],
-                "labels": [{"properties": {"show": lit(True), "labelDisplayUnits": lit(0.0), "color": color(INK),
-                                           "fontSize": lit(11.0)}}],
+                "labels": [{"properties": {"show": lit(True), "labelDisplayUnits": lit(1e6), "labelPrecision": lit(1),
+                                           "color": color(INK), "fontSize": lit(11.0)}}],
                 "valueAxis": [{"properties": {"start": lit(0.0), "showAxisTitle": lit(False), "gridlineShow": lit(False)}}],
                 "categoryAxis": [{"properties": {"showAxisTitle": lit(False)}}],
                 "legend": [{"properties": {"show": lit(False)}}]},
@@ -244,10 +245,8 @@ def top10_table():
                 "sortDefinition": {"sort": [{"field": aum, "direction": "Descending"}], "isDefaultSort": False}},
             "objects": {
                 "columnFormatting": [{"properties": {"dataBars": {
-                    "positiveColor": color("#A9CCE8"), "negativeColor": color(ACCENT), "axisColor": color(GREY),
+                    "positiveColor": color("#D5DBE1"), "negativeColor": color(ACCENT), "axisColor": color(GREY),
                     "reverseDirection": lit(False), "hideText": lit(False)}}, "selector": {"metadata": qref(aum)}}],
-                "values": [{"properties": {"fontColor": {"solid": {"color": fx("Alpha Font Color")}}},
-                            "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}], "metadata": qref(alpha)}}],
                 "total": [{"properties": {"totals": lit(False)}}],
                 "columnHeaders": [{"properties": {"fontSize": lit(11.0), "bold": lit(True)}}],
                 "values_fontsize": []},
@@ -332,7 +331,7 @@ page1.append(container(vid("caveat"), *box(32, 58, 126, 8), textbox([{"textRuns"
     alt="Caveat: Market Change is the AUM change not explained by net flows, including performance, fees and other "
         "cash effects; it is a residual, not a measured return.", tab=7))
 page1.append(container(vid("bridge"), *box(2, 9, 60, 47), waterfall(), title="Title Bridge",
-                       subtitle="Dec prior-year AUM + net flows + market change = Dec AUM (Total)",
+                       subtitle="Dec prior-year AUM + net flows + market change = Dec AUM (Total), labels in $M",
                        alt="Alt Waterfall", tab=8))
 page1.append(container(vid("tier"), *box(64, 33, 94, 23), split_bar("dim_client", "client_tier"), title="Title Tier Split",
                        subtitle="AUM growth as % of prior-year AUM, split into net flows (orange) and market change (blue). "
@@ -343,23 +342,26 @@ page1.append(container(vid("region"), *box(64, 9, 94, 22), split_bar("dim_adviso
                        alt="Alt Region Split", tab=10))
 
 # Page 2 - drill-through
-page2.append(container(vid("back"), *box(2, 70, 18, 10), back_button(),
+page2.append(container(vid("back"), *box(2, 80, 14, 8), back_button(),
                        alt="Back button: returns to the Growth Drivers page.", tab=0))
-page2.append(container(vid("seghdr"), *box(22, 70, 136, 10), text_card("Title Segment", 20.0), alt="Title Segment", tab=1))
+page2.append(container(vid("seghdr"), *box(18, 80, 140, 8), text_card("Title Segment", 20.0), alt="Title Segment", tab=1))
 for i, (meas, title, sub, x, w, alt) in enumerate([
         ("Ending AUM", "Ending AUM", None, 2, 30, "Alt Seg Ending AUM"),
         ("Ending Clients", "Ending clients", None, 33, 30, "Alt Seg Clients"),
         ("Avg AUM per Client", "Avg AUM per client", None, 64, 30, "Alt Seg Avg AUM"),
         ("Fee Yield (bps)", "Fee yield (bps)", None, 95, 30, "Alt Seg Fee Yield"),
         ("AUM-Weighted Alpha", "AUM-weighted alpha (YTD)", "Alpha Signal", 126, 32, "Alt Seg Alpha")]):
-    page2.append(container(vid("segkpi"), *box(x, 56, w, 12), card(meas, 0.0, 2), title=title, subtitle=sub,
+    page2.append(container(vid("segkpi"), *box(x, 66, w, 12), card(meas, 0.0, 2), title=title, subtitle=sub,
                            alt=alt, tab=2 + i))
-page2.append(container(vid("trend"), *box(2, 9, 72, 45), trend(), title="Title Segment Trend",
+page2.append(container(vid("trend"), *box(2, 9, 48, 55), trend(), title="Title Segment Trend",
                        subtitle="Monthly ending AUM (a balance at each month's snapshot) vs the same month last year",
                        alt="Alt Segment Trend", tab=7))
-page2.append(container(vid("top10"), *box(76, 9, 82, 45), top10_table(), title="Top 10 clients by ending AUM",
-                       subtitle="Data bars on AUM; alpha in blue when ahead of benchmark, orange when behind",
-                       alt="Alt Top 10", filters=[top10_filter()], tab=8))
+page2.append(container(vid("segbridge"), *box(51, 9, 32, 55), waterfall(), title="Title Bridge Segment",
+                       subtitle="This tier: Dec prior-year AUM + net flows + market change = Dec AUM (Total), $M",
+                       alt="Alt Segment Waterfall", tab=8))
+page2.append(container(vid("top10"), *box(84, 9, 74, 55), top10_table(), title="Title Top 10",
+                       subtitle="Ranked by ending AUM (data bars). Alpha is year-to-date vs benchmark; a minus sign means behind",
+                       alt="Alt Top 10", filters=[top10_filter()], tab=9))
 
 # drop helper-only keys
 for v in page1 + page2:
