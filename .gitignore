@@ -63,3 +63,6 @@ hw04/scripts/__pycache__/
 
 # HW7: commit the extract and all report CSVs
 !hw07/**/*.csv
+
+# HW8: commit the six Clean CSVs the app reads
+!hw08/**/*.csv
