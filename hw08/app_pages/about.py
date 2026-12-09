@@ -51,20 +51,25 @@ st.markdown("""
 
 st.subheader("Executive summary for the managing director — 2024")
 st.info("**AI-assisted and audited.** Claude drafted this text from the verified 2024 values (pasted as numbers, not "
-        "a screenshot); it was then edited and every number was checked against the table below. "
+        "a screenshot); I then rewrote it in my own words, and every number was checked against the table below. "
         "The text is static: the app makes no live AI calls.", icon=":material/fact_check:")
 
-SUMMARY = """
-Wildcat Capital ended 2024 with **$12.73B** in AUM, up **19.6%** from $10.64B. Almost all of that growth came from
-markets: Market Change added **$2.01B**, while net flows (deposits minus withdrawals) added only **$77.5M**, an
-organic growth rate of **0.73%**. Retail is the exception. Its **$44.2M** of net flows, 57% of the firm total,
-supplied **9.9** of its 19.1 growth points. UHNW clients hold about three-quarters of AUM yet added just **0.1**
-points from flows. Every region grew between **19.3%** and **20.5%**, and flows added under one point in each.
-Fees totalled **$48.7M**, an effective rate of **45.5 bps**. Because growth rests on markets, a down year would
-shrink the book quickly, as 2022 showed. Market Change is a residual, so it also absorbs fees and dividends.
+SUMMARY = r"""
+In 2024, Wildcat Capital's assets under management (AUM) grew 19.6%, from \$10.64 billion to \$12.73 billion. Most of
+that growth didn't come from new money. Market change added \$2.01 billion, while net flows (deposits minus
+withdrawals) added only \$77.5 million, an organic growth rate of 0.73%.
+
+Retail clients were the one bright spot. Their \$44.2 million in net flows, 57% of the firm's total, made up 9.9 of
+retail's 19.1 points of growth. UHNW clients hold about three-quarters of AUM but added only 0.1 points through flows.
+Every region grew between 19.3% and 20.5%, with flows adding less than one point in each.
+
+The firm collected \$48.7 million in fees, an effective rate of 45.5 basis points.
+
+Wildcat's growth depends on the market; a bad year like 2022 could shrink assets quickly. One limitation: Market
+Change is whatever is left over, so it also includes fees and dividends.
 """
 st.markdown(SUMMARY)
-st.caption(f"{len(SUMMARY.replace('**', '').split())} words.")
+st.caption(f"{len(SUMMARY.split())} words.")
 
 # audit: recompute every number live from metrics.py, next to the value in the text
 monthly = c["monthly"]
@@ -73,20 +78,20 @@ g = m.growth_split(monthly, 2024)
 tier = {t: m.growth_split(monthly[monthly["client_tier"] == t], 2024) for t in ("Retail", "UHNW")}
 reg = {r: m.growth_split(monthly[monthly["region"] == r], 2024)["aum_yoy"] for r in monthly["region"].unique()}
 audit = pd.DataFrame([
-    ("$12.73B Ending AUM", m.money(g["ending_aum"], 2), "ending_aum", "test_firm_kpis_2024 · README row 1"),
+    ("$12.73 billion Ending AUM", m.money(g["ending_aum"], 2), "ending_aum", "test_firm_kpis_2024 · README row 1"),
     ("19.6% growth", m.pct(g["aum_yoy"]), "growth_split → aum_yoy", "test_growth_split_2024"),
-    ("$10.64B prior year", m.money(g["ending_aum_ly"], 2), "growth_split → ending_aum_ly", "test_growth_split_2024"),
-    ("$2.01B Market Change", m.money(g["market_change"], 2), "growth_split → market_change", "test_growth_split_2024 · README row 3"),
-    ("$77.5M net flows", m.money(g["net_flows"]), "net_flows", "test_firm_kpis_2024 · README row 2"),
+    ("$10.64 billion prior year", m.money(g["ending_aum_ly"], 2), "growth_split → ending_aum_ly", "test_growth_split_2024"),
+    ("$2.01 billion market change", m.money(g["market_change"], 2), "growth_split → market_change", "test_growth_split_2024 · README row 3"),
+    ("$77.5 million net flows", m.money(g["net_flows"]), "net_flows", "test_firm_kpis_2024 · README row 2"),
     ("0.73% organic growth", m.pct(g["organic_growth"], 2), "growth_split → organic_growth", "test_growth_split_2024"),
-    ("Retail $44.2M flows", m.money(tier["Retail"]["net_flows"]), "growth_split (tier = Retail)", "test_tier_growth_split_2024[Retail]"),
+    ("Retail $44.2 million flows", m.money(tier["Retail"]["net_flows"]), "growth_split (tier = Retail)", "test_tier_growth_split_2024[Retail]"),
     ("57% of firm flows", m.pct(tier["Retail"]["net_flows"] / g["net_flows"], 0), "net_flows ÷ net_flows", "derived from two tested values"),
     ("Retail 9.9 of 19.1 pts", f"{tier['Retail']['organic_growth']*100:.1f} of {tier['Retail']['aum_yoy']*100:.1f}", "growth_split (Retail)", "HW7 kpi_reconciliation · 2024 | Retail"),
     ("UHNW ~three-quarters of AUM", m.pct(tier["UHNW"]["ending_aum"] / g["ending_aum"], 0), "ending_aum ÷ ending_aum", "test_tier_growth_split_2024[UHNW]"),
     ("UHNW 0.1 pts from flows", f"{tier['UHNW']['organic_growth']*100:.1f}", "growth_split (UHNW)", "HW7 kpi_reconciliation · 2024 | UHNW"),
     ("Regions 19.3%–20.5%", f"{min(reg.values()):.1%}–{max(reg.values()):.1%}", "growth_split per region", "test_region_northeast_2024 · HW7 region rows"),
-    ("$48.7M fees", m.money(m.total_fees(y)), "total_fees", "test_firm_kpis_2024"),
-    ("45.5 bps fee rate", m.bps(m.effective_fee_rate_bps(y)), "effective_fee_rate_bps", "test_firm_kpis_2024"),
+    ("$48.7 million fees", m.money(m.total_fees(y)), "total_fees", "test_firm_kpis_2024"),
+    ("45.5 basis points fee rate", m.bps(m.effective_fee_rate_bps(y)), "effective_fee_rate_bps", "test_firm_kpis_2024"),
 ], columns=["Number in the summary", "Value from metrics.py now", "Metric function", "Test / reconciliation row"])
 st.markdown("**Audit table** — each number → the function that computes it → the test or reconciliation row that "
             "checks it. The middle column is recomputed live, so a data change would show up here.")

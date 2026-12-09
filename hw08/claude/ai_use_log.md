@@ -38,7 +38,7 @@
 ## Entry 5: Audited summary for the managing director
 
 - **Prompt:** the verified 2024 values (Ending AUM, LY, YoY, Net Flows, Market Change, Organic Growth, tier and region splits, Total Fees, Effective Fee Rate), pasted as numbers. Asked for a 120–150-word summary that answers *"where did growth come from"* and states a limitation.
-- **What I used / changed:** kept the structure of the HW7 summary. Added the fee figures, cut the 2022 dollar figure (it isn't in the 2024 tests), and kept the Market Change residual caveat. The result is 126 words.
+- **What I used / changed:** Claude's draft (126 words) kept the structure of my HW7 summary. I rewrote it in my own words (plainer wording, spelled-out units, split into four short paragraphs). My first rewrite was 181 words, over the 150-word limit, and said *"Rising markets added $2.01 billion"*, which contradicts my own caveat that Market Change also includes fees and dividends. Claude flagged both. I cut it to **148 words** and changed the phrase to *"Market change added $2.01 billion"*. All 14 numbers are unchanged.
 - **Audit:** the About page shows each number, the `metrics.py` function behind it (recomputed live), and the test or reconciliation row that checks it. All 14 numbers match.
 
 ## Claude Code review of the whole `hw08/` folder (Part F.2)
