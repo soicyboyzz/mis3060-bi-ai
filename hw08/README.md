@@ -1,6 +1,6 @@
 # HW8: Wildcat Capital Insights (Streamlit)
 
-**Live app:** `https://<YOUR-APP>.streamlit.app` ← *replace after deploying (Part E)*
+**Live app:** https://wildcat-capital-insights-hw8.streamlit.app
 
 **Student:** Aiden James Dumm · MIS3060 Business Intelligence with AI · Villanova University
 
